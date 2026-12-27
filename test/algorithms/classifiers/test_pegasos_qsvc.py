@@ -156,6 +156,18 @@ class TestPegasosQSVC(QiskitMachineLearningTestCase):
 
         self.assertEqual(score, 1.0)
 
+    def test_precomputed_kernel_probability_order(self):
+        """Probability columns follow sorted labels even when training labels are reversed."""
+        labels = np.array([7, -3])
+        kernel = np.eye(2)
+        classifier = PegasosQSVC(C=1000, num_steps=self.tau, precomputed=True)
+        classifier.fit(kernel, labels)
+
+        predictions = classifier.predict(kernel)
+        probabilities = classifier.predict_proba(kernel)
+        np.testing.assert_array_equal(predictions, labels)
+        np.testing.assert_array_equal(np.unique(labels)[probabilities.argmax(axis=1)], predictions)
+
     def test_change_kernel(self):
         """Test QSVC with FidelityQuantumKernel later"""
         empty_kernel = QuantumCircuit(2)
